@@ -30,9 +30,96 @@ ggplot(scored_movies, aes(x = tomatoMeter)) +
   geom_histogram(binwidth = 5, boundary = 0, fill = "#176B87", color = "white") +
   labs(
     title = "Distribution of Tomatometer Scores",
-    subtitle = paste(format(nrow(scored_movies), big.mark = ","), "films with a critic score"),
+    subtitle = paste(
+      format(nrow(scored_movies), big.mark = ","),
+      "films with a critic score"
+    ),
     x = "Tomatometer Score",
     y = "Count"
   ) +
   theme_minimal()
+```
+
+```{r}
+movies_gap <- movies_clean |>
+  dplyr::filter(tomatoMeter != 0, audienceScore != 0) |>
+  mutate(gap = tomatoMeter - audienceScore)
+
+movies_summary <- movies_gap |>
+  group_by(genre) |>
+  summarise(
+    mean_gap = mean(gap),
+    row_count = n()
+  ) |>
+  dplyr::filter(row_count >= 100) |>
+  arrange(desc(mean_gap))
+
+print(movies_summary, n = Inf)
+```
+
+```{r}
+#| fig-height: 7
+
+ggplot(
+  movies_summary,
+  aes(x = mean_gap, y = fct_reorder(genre, mean_gap, .desc = TRUE))
+) +
+  geom_col(fill = "#176B87") +
+  geom_vline(xintercept = 0, color = "black", linewidth = 0.6) +
+  labs(
+    title = "Average Critic–Audience Score Gap by Genre",
+    subtitle = "Negative gaps favor audiences. Positive gaps favor critics.",
+    x = "Average gap (Tomatometer minus audience score)",
+    y = NULL
+  ) +
+  theme_minimal()
+```
+
+```{r}
+spiderman <- movies |>
+  mutate(
+    actor = case_when(
+      title %in% c("Spider-Man", "Spider-Man 2", "Spider-Man 3") ~ "Tobey Maguire",
+      title %in% c("The Amazing Spider-Man", "The Amazing Spider-Man 2") ~ "Andrew Garfield",
+      title %in% c(
+        "Spider-Man: Homecoming",
+        "Spider-Man: Far From Home",
+        "Spider-Man: No Way Home"
+      ) ~ "Tom Holland"
+    )
+  ) |>
+  dplyr::filter(!is.na(actor)) |>
+  arrange(releaseDateTheaters)
+
+spiderman |>
+  pivot_longer(
+    cols = c(tomatoMeter, audienceScore),
+    names_to = "score_type",
+    values_to = "score"
+  ) |>
+  mutate(
+    score_type = recode(
+      score_type,
+      tomatoMeter = "Critics",
+      audienceScore = "Audiences"
+    )
+  ) |>
+  ggplot(aes(
+    x = fct_inorder(title),
+    y = score,
+    color = score_type,
+    group = score_type
+  )) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 2.5) +
+  scale_color_manual(values = c(Critics = "#176B87", Audiences = "#B8433E")) +
+  scale_x_discrete(labels = function(titles) str_wrap(titles, width = 13)) +
+  labs(
+    title = "Critics scored all three Tobey Maguire films higher",
+    x = "Film in release order",
+    y = "Score out of 100",
+    color = NULL
+  ) +
+  theme_minimal() +
+  theme(legend.position = "top")
 ```
