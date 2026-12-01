@@ -1,0 +1,8 @@
+cat > analysis.qmd <<'EOF'
+---
+title: "Movie Analysis"
+author: "Marley John"
+---
+EOF
+
+quarto render analysis.qmd
