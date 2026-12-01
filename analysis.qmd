@@ -11,5 +11,28 @@ execute:
 library(tidyverse)
 
 movies <- read_csv("data/movies.csv")
-print(movies)
+```
+
+```{r}
+#| cache: true
+
+movies_clean <- movies |>
+  separate_longer_delim(genre, delim = ",") |>
+  mutate(genre = str_trim(genre)) |>
+  dplyr::filter(!is.na(genre), genre != "")
+```
+
+```{r}
+scored_movies <- movies |>
+  dplyr::filter(!is.na(tomatoMeter))
+
+ggplot(scored_movies, aes(x = tomatoMeter)) +
+  geom_histogram(binwidth = 5, boundary = 0, fill = "#176B87", color = "white") +
+  labs(
+    title = "Distribution of Tomatometer Scores",
+    subtitle = paste(format(nrow(scored_movies), big.mark = ","), "films with a critic score"),
+    x = "Tomatometer Score",
+    y = "Count"
+  ) +
+  theme_minimal()
 ```
