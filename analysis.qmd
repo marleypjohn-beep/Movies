@@ -1,8 +1,15 @@
-cat > analysis.qmd <<'EOF'
 ---
 title: "Movie Analysis"
 author: "Marley John"
+execute:
+  echo: false
 ---
-EOF
 
-quarto render analysis.qmd
+```{r}
+#| message: false
+
+library(tidyverse)
+
+movies <- read_csv("data/movies.csv")
+print(movies)
+```
